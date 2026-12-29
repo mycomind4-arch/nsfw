@@ -1,0 +1,80 @@
+name: Archive KoboldAI Client
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/archive-koboldai-client.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: full-upstream-archive
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install Git LFS
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git-lfs
+          git lfs install
+      - name: Mirror and validate canonical KoboldAI repository
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="KoboldAI/KoboldAI-Client"
+          slug="KoboldAI__KoboldAI-Client"
+          dest="archive/full-repositories/$slug"
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+
+          git clone --mirror "https://github.com/$repo.git" "$tmp/repo.git"
+          git -C "$tmp/repo.git" bundle create "$tmp/$slug.bundle" --all
+          git bundle verify "$tmp/$slug.bundle"
+
+          mkdir -p "$dest/git-bundle"
+          split -b 45m -d -a 4 "$tmp/$slug.bundle" "$dest/git-bundle/$slug.bundle.part-"
+          bundle_bytes="$(stat -c%s "$tmp/$slug.bundle")"
+          part_count="$(find "$dest/git-bundle" -type f | wc -l | tr -d ' ')"
+
+          lfs_status="No LFS objects fetched"
+          lfs_bytes=0
+          if git -C "$tmp/repo.git" lfs version >/dev/null 2>&1; then
+            if git -C "$tmp/repo.git" lfs fetch --all; then
+              if [ -d "$tmp/repo.git/lfs/objects" ] && [ "$(find "$tmp/repo.git/lfs/objects" -type f | wc -l)" -gt 0 ]; then
+                tar -czf "$tmp/$slug-lfs.tar.gz" -C "$tmp/repo.git/lfs" objects
+                split -b 45m -d -a 4 "$tmp/$slug-lfs.tar.gz" "$dest/git-bundle/$slug-lfs.tar.gz.part-"
+                lfs_bytes="$(stat -c%s "$tmp/$slug-lfs.tar.gz")"
+                lfs_status="LFS payload archived"
+              fi
+            else
+              lfs_status="WARNING: git lfs fetch --all failed"
+            fi
+          fi
+
+          cat > "$dest/ARCHIVE-INFO.txt" <<EOF
+          Upstream: https://github.com/$repo
+          Archive format: verified Git bundle, split into numbered 45 MB parts
+          Bundle bytes: $bundle_bytes
+          Bundle parts: $part_count
+          Git LFS status: $lfs_status
+          Git LFS payload bytes: $lfs_bytes
+          Reassembly: cat $slug.bundle.part-* > $slug.bundle
+          Restore: git clone $slug.bundle restored-repository
+          Submodule repositories are separate and are not embedded in this bundle.
+          EOF
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add archive/
+          git commit -m "Archive canonical KoboldAI Client repository"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
