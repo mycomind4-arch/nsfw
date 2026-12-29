@@ -106,3 +106,5 @@ jobs:
             git commit -m "Archive upstream NSFW and creative-writing repositories"
             git push
           fi
+
+# Re-trigger archive workflow after initial installation.
