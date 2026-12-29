@@ -1,0 +1,9 @@
+Upstream: https://github.com/afrozthalam/Perchance-API
+Archive format: Git bundle, split into numbered 45 MB parts
+Bundle bytes: 33786
+Bundle parts: 1
+Git LFS payload bytes: 0
+Reassembly: cat afrozthalam__Perchance-API.bundle.part-* > afrozthalam__Perchance-API.bundle
+Restore: git clone afrozthalam__Perchance-API.bundle restored-repository
+The bundle contains all refs fetched by the mirror clone. Git LFS payloads, if present, are separate.
+Submodule repositories are referenced by the upstream Git metadata and are not embedded in this bundle.

@@ -1,0 +1,9 @@
+Upstream: https://github.com/Kyns-ai/kyns
+Archive format: Git bundle, split into numbered 45 MB parts
+Bundle bytes: 252551260
+Bundle parts: 6
+Git LFS payload bytes: 0
+Reassembly: cat Kyns-ai__kyns.bundle.part-* > Kyns-ai__kyns.bundle
+Restore: git clone Kyns-ai__kyns.bundle restored-repository
+The bundle contains all refs fetched by the mirror clone. Git LFS payloads, if present, are separate.
+Submodule repositories are referenced by the upstream Git metadata and are not embedded in this bundle.

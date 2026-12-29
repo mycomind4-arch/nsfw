@@ -1,0 +1,9 @@
+Upstream: https://github.com/bbj4t/nsfw-novel-generator
+Archive format: Git bundle, split into numbered 45 MB parts
+Bundle bytes: 14067
+Bundle parts: 1
+Git LFS payload bytes: 0
+Reassembly: cat bbj4t__nsfw-novel-generator.bundle.part-* > bbj4t__nsfw-novel-generator.bundle
+Restore: git clone bbj4t__nsfw-novel-generator.bundle restored-repository
+The bundle contains all refs fetched by the mirror clone. Git LFS payloads, if present, are separate.
+Submodule repositories are referenced by the upstream Git metadata and are not embedded in this bundle.

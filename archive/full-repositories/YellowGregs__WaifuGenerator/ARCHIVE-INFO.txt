@@ -1,0 +1,9 @@
+Upstream: https://github.com/YellowGregs/WaifuGenerator
+Archive format: Git bundle, split into numbered 45 MB parts
+Bundle bytes: 40408
+Bundle parts: 1
+Git LFS payload bytes: 0
+Reassembly: cat YellowGregs__WaifuGenerator.bundle.part-* > YellowGregs__WaifuGenerator.bundle
+Restore: git clone YellowGregs__WaifuGenerator.bundle restored-repository
+The bundle contains all refs fetched by the mirror clone. Git LFS payloads, if present, are separate.
+Submodule repositories are referenced by the upstream Git metadata and are not embedded in this bundle.

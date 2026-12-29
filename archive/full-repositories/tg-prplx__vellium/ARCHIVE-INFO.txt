@@ -1,0 +1,9 @@
+Upstream: https://github.com/tg-prplx/vellium
+Archive format: Git bundle, split into numbered 45 MB parts
+Bundle bytes: 11284422
+Bundle parts: 1
+Git LFS payload bytes: 0
+Reassembly: cat tg-prplx__vellium.bundle.part-* > tg-prplx__vellium.bundle
+Restore: git clone tg-prplx__vellium.bundle restored-repository
+The bundle contains all refs fetched by the mirror clone. Git LFS payloads, if present, are separate.
+Submodule repositories are referenced by the upstream Git metadata and are not embedded in this bundle.

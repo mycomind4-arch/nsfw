@@ -1,0 +1,9 @@
+Upstream: https://github.com/LostRuins/koboldcpp
+Archive format: Git bundle, split into numbered 45 MB parts
+Bundle bytes: 1134844420
+Bundle parts: 25
+Git LFS payload bytes: 0
+Reassembly: cat LostRuins__koboldcpp.bundle.part-* > LostRuins__koboldcpp.bundle
+Restore: git clone LostRuins__koboldcpp.bundle restored-repository
+The bundle contains all refs fetched by the mirror clone. Git LFS payloads, if present, are separate.
+Submodule repositories are referenced by the upstream Git metadata and are not embedded in this bundle.

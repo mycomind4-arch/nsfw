@@ -1,0 +1,9 @@
+Upstream: https://github.com/Lucas91828/erotic-story-generator
+Archive format: Git bundle, split into numbered 45 MB parts
+Bundle bytes: 23298
+Bundle parts: 1
+Git LFS payload bytes: 0
+Reassembly: cat Lucas91828__erotic-story-generator.bundle.part-* > Lucas91828__erotic-story-generator.bundle
+Restore: git clone Lucas91828__erotic-story-generator.bundle restored-repository
+The bundle contains all refs fetched by the mirror clone. Git LFS payloads, if present, are separate.
+Submodule repositories are referenced by the upstream Git metadata and are not embedded in this bundle.

@@ -1,0 +1,9 @@
+Upstream: https://github.com/Kisahime/WaifuChat-Local-
+Archive format: Git bundle, split into numbered 45 MB parts
+Bundle bytes: 45992
+Bundle parts: 1
+Git LFS payload bytes: 0
+Reassembly: cat Kisahime__WaifuChat-Local-.bundle.part-* > Kisahime__WaifuChat-Local-.bundle
+Restore: git clone Kisahime__WaifuChat-Local-.bundle restored-repository
+The bundle contains all refs fetched by the mirror clone. Git LFS payloads, if present, are separate.
+Submodule repositories are referenced by the upstream Git metadata and are not embedded in this bundle.

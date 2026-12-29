@@ -1,0 +1,9 @@
+Upstream: https://github.com/Noineri/vibe_tavern
+Archive format: Git bundle, split into numbered 45 MB parts
+Bundle bytes: 97710981
+Bundle parts: 3
+Git LFS payload bytes: 0
+Reassembly: cat Noineri__vibe_tavern.bundle.part-* > Noineri__vibe_tavern.bundle
+Restore: git clone Noineri__vibe_tavern.bundle restored-repository
+The bundle contains all refs fetched by the mirror clone. Git LFS payloads, if present, are separate.
+Submodule repositories are referenced by the upstream Git metadata and are not embedded in this bundle.
