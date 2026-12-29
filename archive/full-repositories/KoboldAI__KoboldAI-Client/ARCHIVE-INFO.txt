@@ -1,0 +1,9 @@
+Upstream: https://github.com/KoboldAI/KoboldAI-Client
+Archive format: verified Git bundle, split into numbered 45 MB parts
+Bundle bytes: 101884511
+Bundle parts: 3
+Git LFS status: No LFS objects fetched
+Git LFS payload bytes: 0
+Reassembly: cat KoboldAI__KoboldAI-Client.bundle.part-* > KoboldAI__KoboldAI-Client.bundle
+Restore: git clone KoboldAI__KoboldAI-Client.bundle restored-repository
+Submodule repositories are separate and are not embedded in this bundle.
