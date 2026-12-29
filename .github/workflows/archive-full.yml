@@ -1,0 +1,120 @@
+name: Full upstream repository archive
+
+on:
+  push:
+    paths:
+      - .github/workflows/archive-full.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: full-upstream-archive
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Git LFS
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git-lfs
+          git lfs install
+
+      - name: Mirror all repositories and package full Git history
+        shell: bash
+        run: |
+          set -uo pipefail
+          mkdir -p archive/full-repositories
+          REPORT="archive/FULL-IMPORT-REPORT.md"
+          printf '# Full upstream archive report\n\nEach successful repository is stored as a complete Git bundle split into 45 MB parts. Bundles preserve all fetched Git refs and commit history. Git LFS objects are stored separately when available. Reassemble the parts in order before running git clone on the bundle.\n\n' > "$REPORT"
+
+          repos=(
+            "afrozthalam/Perchance-API"
+            "local-uncensored-ai/darknode-local-uncensored-ai"
+            "YellowGregs/WaifuGenerator"
+            "DevD-bot/NSFW-Image-Video-Generator"
+            "PolyluxMZ/nsfw-ai-image-generator"
+            "s-JoL/Uncensia"
+            "newideas99/open-dungeon"
+            "SillyTavern/SillyTavern"
+            "KoboldAI/KoboldAI"
+            "Kisahime/WaifuChat-Local-"
+            "tg-prplx/vellium"
+            "Jblast94/nsfw-novel-generator"
+            "bbj4t/nsfw-novel-generator"
+            "Kyns-ai/kyns"
+            "LostRuins/koboldcpp"
+            "reina-iri/erotic-story-generator"
+            "Lucas91828/erotic-story-generator"
+            "SpicyLores/ai-smut-erotic-story-generators"
+            "Noineri/vibe_tavern"
+          )
+
+          for repo in "${repos[@]}"; do
+            slug="${repo//\//__}"
+            dest="archive/full-repositories/$slug"
+            tmp="$(mktemp -d)"
+            echo "=== $repo ==="
+            if ! git clone --mirror "https://github.com/$repo.git" "$tmp/repo.git"; then
+              printf '\n- FAILED: `%s` — full mirror clone failed; source may be unavailable or renamed.\n' "$repo" >> "$REPORT"
+              rm -rf "$tmp"
+              continue
+            fi
+
+            mkdir -p "$dest/git-bundle"
+            if ! git -C "$tmp/repo.git" bundle create "$tmp/$slug.bundle" --all; then
+              printf '\n- FAILED: `%s` — could not create full Git bundle.\n' "$repo" >> "$REPORT"
+              rm -rf "$dest" "$tmp"
+              continue
+            fi
+
+            split -b 45m -d -a 4 "$tmp/$slug.bundle" "$dest/git-bundle/$slug.bundle.part-"
+            bundle_bytes="$(stat -c%s "$tmp/$slug.bundle")"
+            part_count="$(find "$dest/git-bundle" -type f | wc -l | tr -d ' ')"
+
+            lfs_bytes=0
+            if git -C "$tmp/repo.git" lfs version >/dev/null 2>&1; then
+              git -C "$tmp/repo.git" lfs fetch --all || true
+              if [ -d "$tmp/repo.git/lfs/objects" ] && [ "$(find "$tmp/repo.git/lfs/objects" -type f | wc -l)" -gt 0 ]; then
+                tar -czf "$tmp/$slug-lfs.tar.gz" -C "$tmp/repo.git/lfs" objects
+                split -b 45m -d -a 4 "$tmp/$slug-lfs.tar.gz" "$dest/git-bundle/$slug-lfs.tar.gz.part-"
+                lfs_bytes="$(stat -c%s "$tmp/$slug-lfs.tar.gz")"
+              fi
+            fi
+
+            cat > "$dest/ARCHIVE-INFO.txt" <<EOF
+          Upstream: https://github.com/$repo
+          Archive format: Git bundle, split into numbered 45 MB parts
+          Bundle bytes: $bundle_bytes
+          Bundle parts: $part_count
+          Git LFS payload bytes: $lfs_bytes
+          Reassembly: cat $slug.bundle.part-* > $slug.bundle
+          Restore: git clone $slug.bundle restored-repository
+          The bundle contains all refs fetched by the mirror clone. Git LFS payloads, if present, are separate.
+          Submodule repositories are referenced by the upstream Git metadata and are not embedded in this bundle.
+          EOF
+            printf '\n- SUCCESS: `%s` — full Git bundle, %s bytes in %s part(s); LFS payload %s bytes.\n' "$repo" "$bundle_bytes" "$part_count" "$lfs_bytes" >> "$REPORT"
+            rm -rf "$tmp"
+          done
+
+      - name: Commit full archive parts
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add archive/
+          if git diff --cached --quiet; then
+            echo "No new archive content."
+            exit 0
+          fi
+          git commit -m "Store complete upstream Git repository bundles"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
